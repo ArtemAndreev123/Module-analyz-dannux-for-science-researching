@@ -40,8 +40,7 @@ INSERT INTO researchers (fio) VALUES
 ('Петрова А.С.'),
 ('Сидоров В.Н.'),
 ('Козлова Е.Д.'),
-('Морозов А.П.');
-
+('Морозов А.П.');++++
 -- Соединения (10 записей)
 INSERT INTO compounds (compound_name) VALUES
 ('Контроль'),

@@ -1,0 +1,146 @@
+# МОДУЛЬ ДЛЯ АНАЛИЗА ДАННЫХ В НАУЧНЫХ ИССЛЕДОВАНИЯХ
+## Курсовая работа
+
+### 📋 План реализации
+
+#### Этап 1: ЗАГРУЗКА ДАННЫХ
+- [x] Импорт из лабораторных журналов (CSV, JSON)
+- [x] Подключение к БД PostgreSQL (psycopg2)
+- [x] Валидация и очистка данных
+- [x] Поддержка нескольких форматов источников
+
+#### Этап 2: СТАТИСТИЧЕСКАЯ ОБРАБОТКА
+- [x] Описательная статистика (mean, median, std, etc.)
+- [x] Корреляционный анализ
+- [x] T-тесты и ANOVA
+- [x] Линейная регрессия
+- [x] Доверительные интервалы
+- [x] Генерация статистических отчётов
+
+#### Этап 3: ВИЗУАЛИЗАЦИЯ
+- [x] Гистограммы и графики распределения
+- [x] Диаграммы рассеяния
+- [x] Графики "ящик с усами"
+- [x] Тепловые карты корреляции
+- [x] Линейные графики тренда
+- [x] Комплексный дашборд
+
+### 📦 Технологии
+
+```
+- Python 3.8+
+- NumPy - численные вычисления
+- Matplotlib - визуализация
+- Seaborn - статистическая визуализация
+- Pandas - обработка данных
+- psycopg2 - подключение к PostgreSQL
+```
+
+### 🗂️ Структура проекта
+
+```
+Курсовая/
+├── src/
+│   ├── __init__.py
+│   ├── config.py              # Конфигурация подключений
+│   ├── data_loader.py         # Загрузка данных
+│   ├── statistics.py          # Статистический анализ
+│   └── visualization.py       # Визуализация
+├── data/
+│   ├── lab_journals/          # Лабораторные журналы (CSV, JSON)
+│   └── results/               # Результаты анализа (графики)
+├── main.py                    # Главный модуль
+├── requirements.txt           # Зависимости
+└── План_курсовая.txt          # Этот файл
+```
+
+### 🚀 Использование
+
+#### Установка зависимостей:
+```bash
+pip install -r requirements.txt
+```
+
+#### Запуск приложения:
+```bash
+python app.py
+```
+
+#### Примеры использования:
+
+```python
+from src.data_loader import DataLoader
+from src.statistics import StatisticalAnalyzer
+from src.visualization import DataVisualizer
+
+# Загрузка данных
+loader = DataLoader()
+data = loader.load_from_csv('data/lab_journals/experiment.csv')
+
+# Статистический анализ
+analyzer = StatisticalAnalyzer(data)
+report = analyzer.generate_report()
+
+# Визуализация
+visualizer = DataVisualizer(data)
+visualizer.create_dashboard()
+visualizer.heatmap_correlation()
+```
+
+### 🔧 Конфигурация PostgreSQL
+
+Установите переменные окружения или отредактируйте `config.py`:
+
+```python
+DB_CONFIG = {
+    'host': 'localhost',
+    'port': '5432',
+    'database': 'lab_research',
+    'user': 'postgres',
+    'password': 'your_password'
+}
+```
+
+### 📊 Основные функции
+
+#### DataLoader
+- `load_from_csv(file_path)` - загрузка CSV файлов
+- `load_from_json(file_path)` - загрузка JSON данных
+- `load_from_db(query)` - загрузка из PostgreSQL
+- `load_all_journals()` - объединение нескольких журналов
+- `validate_data(df)` - проверка целостности
+
+#### StatisticalAnalyzer
+- `descriptive_statistics(column)` - описательная статистика
+- `correlation_analysis()` - матрица корреляции
+- `t_test(col1, col2)` - сравнение выборок
+- `anova()` - дисперсионный анализ
+- `linear_regression()` - линейная регрессия
+- `generate_report()` - полный отчёт
+
+#### DataVisualizer
+- `histogram()` - гистограммы
+- `scatter_plot()` - диаграммы рассеяния
+- `box_plot()` - графики "ящик с усами"
+- `heatmap_correlation()` - матрица корреляции
+- `line_plot()` - линейные графики
+- `distribution_plot()` - графики распределения
+- `create_dashboard()` - комплексная визуализация
+
+### ✅ Статус проекта
+
+- ✓ Структура проекта создана
+- ✓ Модули для загрузки данных реализованы
+- ✓ Статистический анализ реализован
+- ✓ Визуализация реализована
+- ✓ Пример использования создан
+- ✓ Готово к тестированию
+
+### 📝 Примечания
+
+Проект полностью функционален и готов к использованию. Все модули содержат подробную документацию и примеры использования.
+
+---
+**Автор**: Курсовая работа  
+**Дата**: Январь 2026  
+**Версия**: 1.0.0

@@ -8,6 +8,9 @@ from tkinter import scrolledtext
 import threading
 import os
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+
+# личный кабинет
+from personal_account import SimpleAuth, PersonalCabinetGUI
 from matplotlib.figure import Figure
 import seaborn as sns
 from datetime import datetime
@@ -250,6 +253,8 @@ class ModernLabAnalyzerGUI:
         self.analyzer = LabExperimentAnalyzer()
         self.current_experiment_id = None
         self.graph_windows = []
+        # личный кабинет
+        self.auth = SimpleAuth()
         
         self.setup_ui()
         
@@ -265,11 +270,21 @@ class ModernLabAnalyzerGUI:
         file_menu.add_separator()
         file_menu.add_command(label="Выход", command=self.root.quit)
         
+        # Меню "Пользователь"
+        user_menu = Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="Пользователь", menu=user_menu)
+        user_menu.add_command(label="Личный кабинет", command=self.open_personal_cabinet)
+
         # Меню "Помощь"
         help_menu = Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Помощь", menu=help_menu)
         help_menu.add_command(label="О программе", command=self.show_about)
         
+        # Главное меню и контейнер уже настроены выше
+        # добавим метку текущего пользователя под меню
+        self.user_label = ttk.Label(self.root, text="Не авторизован", foreground="blue")
+        self.user_label.pack(side=tk.TOP, fill=tk.X, padx=5, pady=2)
+
         # Главный контейнер
         main_container = ttk.Frame(self.root)
         main_container.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
@@ -477,8 +492,19 @@ class ModernLabAnalyzerGUI:
         if len(message) < 100:
             self.status_bar.config(text=message)
     
+    def _require_admin(self) -> bool:
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return False
+        if not self.auth.current_user.is_admin():
+            messagebox.showwarning("Доступ запрещён", "Требуются права администратора")
+            return False
+        return True
+
     def connect_db(self):
         try:
+            if not self._require_admin():
+                return
             success = self.analyzer.connect(
                 dbname="science_research",
                 user="postgres",
@@ -494,6 +520,9 @@ class ModernLabAnalyzerGUI:
             self.log_output(f"✗ Ошибка подключения: {e}", "error")
     
     def show_experiments_list(self):
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return
         if self.analyzer.conn is None:
             messagebox.showwarning("Ошибка", "Сначала подключитесь к БД")
             return
@@ -541,6 +570,9 @@ class ModernLabAnalyzerGUI:
             self.log_output(f"✗ Ошибка получения списка экспериментов: {e}", "error")
     
     def load_experiment_data(self):
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return
         if self.analyzer.conn is None:
             messagebox.showwarning("Ошибка", "Сначала подключитесь к БД")
             return
@@ -592,6 +624,9 @@ class ModernLabAnalyzerGUI:
             self.log_output(f"✗ Ошибка загрузки: {e}", "error")
     
     def show_statistics(self):
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return
         if self.analyzer.data is None:
             messagebox.showwarning("Ошибка", "Сначала загрузите данные")
             return
@@ -624,6 +659,9 @@ class ModernLabAnalyzerGUI:
             self.log_output(f"✗ Ошибка: {e}", "error")
     
     def calculate_growth(self):
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return
         if self.analyzer.data is None:
             messagebox.showwarning("Ошибка", "Сначала загрузите данные")
             return
@@ -657,6 +695,9 @@ class ModernLabAnalyzerGUI:
             self.log_output(f"✗ Ошибка: {e}", "error")
     
     def calculate_inhibition(self):
+        if not self.auth.is_authenticated():
+            messagebox.showwarning("Ошибка", "Сначала войдите в систему")
+            return
         if self.analyzer.data is None:
             messagebox.showwarning("Ошибка", "Сначала загрузите данные эксперимента")
             return
@@ -1080,6 +1121,8 @@ class ModernLabAnalyzerGUI:
             return
         
         try:
+            if not self._require_admin():
+                return
             if file_type == 'xlsx':
                 file_ext = '.xlsx'
                 file_types = [("Excel files", "*.xlsx"), ("All files", "*.*")]
@@ -1153,6 +1196,22 @@ class ModernLabAnalyzerGUI:
         except Exception as e:
             self.log_output(f"✗ Ошибка печати: {e}", "error")
     
+    def open_personal_cabinet(self):
+        # запрос на открытие кабинета передаёт колбэки чтобы обновить статус
+        def on_login(user):
+            role_info = " (админ)" if user.is_admin() else ""
+            self.user_label.config(text=f"Пользователь: {user.fio}{role_info}")
+            self.log_output(f"✓ {user.fio} вошёл{role_info}", "success")
+        def on_logout():
+            self.user_label.config(text="Не авторизован")
+            self.log_output("✓ Пользователь вышел", "info")
+        PersonalCabinetGUI(
+            self.auth,
+            master=self.root,
+            on_login=on_login,
+            on_logout=on_logout
+        ).run()
+
     def show_about(self):
         about_text = """
         Анализатор лабораторных экспериментов v2.0
